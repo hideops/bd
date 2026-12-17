@@ -1,12 +1,52 @@
-%% Интернет-магазин: каталог, остатки, заказы, оплата и доставка.
-%% Функциональные зависимости: в каждой таблице неключевые поля зависят от первичного ключа; email покупателя и название категории — альтернативные ключи. В order_items количество и цена продажи зависят от пары (order_id, product_id). Цена продажи сохраняет историю, а не дублирует текущую цену. Итог заказа вычисляется представлением. Основные отношения находятся в 3НФ.
-%% Удаление товара с историей запрещено внешним ключом; остаток удаляется вместе с товаром без истории. Изменение идентификатора категории каскадно. Остальные ссылки используют NO ACTION.
-%% Резервирование выполняется условным UPDATE под блокировкой строки: два покупателя не могут зарезервировать один остаток. Оплата блокирует заказ и сверяет сумму. Отмена допустима только до оплаты. Приложение проверяет формат ввода, СУБД — бизнес-инварианты.
 erDiagram
  CUSTOMERS ||--o{ ORDERS : places
  CATEGORIES ||--o{ PRODUCTS : contains
- PRODUCTS ||--o| STOCK : has
+ PRODUCTS ||--|| STOCK : has
  ORDERS ||--|{ ORDER_ITEMS : contains
  PRODUCTS ||--o{ ORDER_ITEMS : included
  ORDERS ||--o| PAYMENTS : paid
  ORDERS ||--|| DELIVERIES : delivered
+
+ CUSTOMERS {
+    int id PK
+    text name
+    text email UK
+ }
+ CATEGORIES {
+    int id PK
+    text name UK
+ }
+ PRODUCTS {
+    int id PK
+    int category_id FK
+    text name
+    numeric price
+    text description
+ }
+ STOCK {
+    int product_id PK,FK
+    int quantity
+ }
+ ORDERS {
+    int id PK
+    int customer_id FK
+    timestamptz created_at
+    text status
+ }
+ ORDER_ITEMS {
+    int order_id PK,FK
+    int product_id PK,FK
+    int quantity
+    numeric price
+ }
+ PAYMENTS {
+    int id PK
+    int order_id FK,UK
+    numeric amount
+    timestamptz paid_at
+ }
+ DELIVERIES {
+    int order_id PK,FK
+    text address
+    text status
+ }
