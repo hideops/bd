@@ -9,7 +9,7 @@ DO $$
 BEGIN
     IF EXISTS(SELECT 1
     FROM incoming
-    WHERE name IS NULL OR btrim(name) = '' OR email IS NULL OR email !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$') THEN
+    WHERE name IS NULL OR name !~ '[^[:space:]]' OR email IS NULL OR email !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$') THEN
         RAISE EXCEPTION 'Invalid customer';
     END IF;
 END;

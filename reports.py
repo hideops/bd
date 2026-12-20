@@ -49,11 +49,9 @@ queries = [
     FROM ranked
     WHERE position<=3
     """,
-    """
-    WITH monthly AS (SELECT date_trunc('month',o.created_at) AS month,sum(t.total) revenue
-    FROM orders o
-    JOIN order_totals t USING(id)
-    WHERE o.status='paid'
+       """
+    WITH monthly AS (SELECT date_trunc('month',paid_at) AS month,sum(amount) revenue
+    FROM payments
     GROUP BY 1), changes AS (SELECT *,lag(revenue) OVER(ORDER BY month) previous
     FROM monthly) SELECT *,revenue-previous difference
     FROM changes

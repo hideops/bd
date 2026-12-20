@@ -5,6 +5,7 @@ BEGIN
     IF NEW.quantity IS NULL OR NEW.quantity <= 0 THEN
         RAISE EXCEPTION 'Quantity must be positive';
     END IF;
+
     IF NOT EXISTS (
         SELECT 1
         FROM orders
@@ -13,12 +14,14 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Order is not open';
     END IF;
+
     UPDATE stock
     SET quantity = quantity-NEW.quantity
     WHERE product_id = NEW.product_id AND quantity>=NEW.quantity;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Not enough stock';
     END IF;
+
     SELECT price INTO NEW.price
     FROM products
     WHERE id = NEW.product_id;
@@ -30,6 +33,7 @@ CREATE TRIGGER reserve
 BEFORE INSERT ON order_items
 FOR EACH ROW
 EXECUTE FUNCTION reserve_item();
+
 
 CREATE FUNCTION check_payment()
 RETURNS trigger
@@ -91,6 +95,7 @@ AFTER INSERT OR UPDATE OR DELETE ON products
 FOR EACH ROW
 EXECUTE FUNCTION log_change();
 
+
 CREATE FUNCTION place_order(cid int, addr text, items jsonb)
 RETURNS int
 LANGUAGE plpgsql
@@ -118,11 +123,17 @@ BEGIN
         INSERT INTO order_items
         VALUES(oid, item.product_id, item.quantity, 1);
     END LOOP;
+    IF (SELECT SUM(quantity*price)
+        FROM order_items
+        WHERE order_id = oid) > 999999999999.99 THEN
+        RAISE EXCEPTION 'Order total is too large';
+    END IF;
     INSERT INTO deliveries(order_id, address)
     VALUES(oid, addr);
     RETURN oid;
 END;
 $$;
+
 
 CREATE FUNCTION cancel_order(oid int)
 RETURNS void
@@ -184,10 +195,8 @@ LEFT JOIN stock s ON s.product_id = p.id;
 
 CREATE MATERIALIZED VIEW sales_daily AS
 SELECT
-    created_at::date AS day,
+    paid_at::date AS day,
     COUNT(*) AS orders,
-    SUM(total) AS revenue
-FROM orders
-JOIN order_totals t USING(id)
-WHERE orders.status = 'paid'
+    SUM(amount) AS revenue
+FROM payments
 GROUP BY 1;

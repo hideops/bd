@@ -6,10 +6,16 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA public TO shop_app;
-GRANT SELECT ON customers, categories, products, orders, order_items,
-    deliveries, catalog, order_totals, sales_daily TO shop_app;
 
-GRANT INSERT, UPDATE, DELETE ON customers TO shop_app;
+GRANT SELECT ON customers, categories, products, orders, order_items,
+    payments, deliveries, catalog, order_totals, sales_daily TO shop_app;
+
+GRANT INSERT (name, email),
+      UPDATE (name, email)
+ON customers TO shop_app;
+
+GRANT DELETE ON customers TO shop_app;
+
 GRANT USAGE ON SEQUENCE customers_id_seq TO shop_app;
 GRANT UPDATE (category_id, name, price, description), DELETE ON products TO shop_app;
 
@@ -30,3 +36,6 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION refresh_sales() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION refresh_sales() TO shop_app;
+
+GRANT SELECT ON customers, categories, products, orders, order_items,
+    payments, deliveries, catalog, order_totals, sales_daily TO shop_app;

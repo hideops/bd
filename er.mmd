@@ -1,11 +1,12 @@
+
 erDiagram
  CUSTOMERS ||--o{ ORDERS : places
  CATEGORIES ||--o{ PRODUCTS : contains
- PRODUCTS ||--|| STOCK : has
- ORDERS ||--|{ ORDER_ITEMS : contains
+ PRODUCTS ||--o| STOCK : has
+ ORDERS ||--o{ ORDER_ITEMS : contains
  PRODUCTS ||--o{ ORDER_ITEMS : included
  ORDERS ||--o| PAYMENTS : paid
- ORDERS ||--|| DELIVERIES : delivered
+ ORDERS ||--o| DELIVERIES : delivered
 
  CUSTOMERS {
     int id PK
@@ -49,4 +50,12 @@ erDiagram
     int order_id PK,FK
     text address
     text status
+ }
+ AUDIT {
+    bigint id PK
+    text entity
+    text operation
+    timestamptz changed_at
+    jsonb old_data
+    jsonb new_data
  }
