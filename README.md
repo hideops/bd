@@ -62,3 +62,54 @@ Get-Content demo/performance.sql -Raw | docker compose exec -T db psql -U postgr
 docker compose down
 ```
 
+## Запуск на macOS
+
+```bash
+[ -f .env ] || cp .env.example .env
+open -e .env
+docker compose up --build -d
+docker compose ps
+```
+
+Swagger: http://localhost:8000/docs
+
+## Проверка SQL
+
+```bash
+docker compose exec -T db psql -U postgres -d shop -v ON_ERROR_STOP=1 < tests/check.sql
+```
+
+## Проверка API
+
+```bash
+docker compose exec -T -e API_URL=http://localhost:8000 app python tests/check_api.py
+```
+
+## Проверка отчетов и конкурентного доступа
+
+```bash
+export PGPASSWORD="$(docker compose exec -T db printenv POSTGRES_PASSWORD)"
+docker compose exec -T -e PGHOST=db -e PGUSER=postgres -e PGPASSWORD -e PYTHONPATH=/app app python tests/check_reports.py
+docker compose exec -T -e PGHOST=db -e PGUSER=postgres -e PGPASSWORD app python tests/check_concurrency.py
+unset PGPASSWORD
+```
+
+## Пакетный импорт
+
+```bash
+docker compose cp demo/batch.sql db:/tmp/batch.sql
+docker compose cp demo/customers.csv db:/tmp/customers.csv
+docker compose exec -T -w /tmp db psql -U postgres -d shop -f batch.sql
+```
+
+## Производительность
+
+```bash
+docker compose exec -T db psql -U postgres -d shop -v ON_ERROR_STOP=1 < demo/performance.sql
+```
+
+## Остановка
+
+```bash
+docker compose down
+```
